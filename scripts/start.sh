@@ -1,37 +1,29 @@
 #!/bin/bash
-# Start a simulator connection + our modules, in the BACKGROUND (your terminal stays free).
-#   ./scripts/start.sh webdrivesim            our simulator + acc
-#   ./scripts/start.sh carla                  link to CARLA + acc   (start CARLA first: ./scripts/carla.sh)
-#   ./scripts/start.sh webdrivesim foxglove   add extra containers by name
+# Start a simulator + our parts, in the background. Only what you name runs: the other parts are stopped.
+#   ./scripts/start.sh                    WebDriveSim + control + planning + perception
+#   ./scripts/start.sh planning           WebDriveSim + only planning (or: control, perception)
+#   ./scripts/start.sh carla              CARLA + all our parts (start CARLA first: ./scripts/carla.sh)
+#   ./scripts/start.sh carla planning     CARLA + only planning
 
-cd "$(dirname "$0")/../docker"                       # all docker commands run in the docker folder
-source .env                                          # read the settings
-export USER_UID=$(id -u) USER_GID=$(id -g)           # your user id: files made inside belong to you
-export VIDEO_GID=$(getent group video | cut -d: -f3) # your PC's GPU groups (see docker/.env)
-export RENDER_GID=$(getent group render | cut -d: -f3)
-export RENDER_GID=${RENDER_GID:-$USER_GID}           # (older PCs have no "render" group)
-export SIM=$1                                       # which simulator (passed to the containers)
+source "$(dirname "$0")/common.sh"
 
-# 1. choose the containers to start
-if [ "$SIM" = webdrivesim ]; then
-    CONTAINERS="webdrivesim acc dev"
-elif [ "$SIM" = carla ]; then
-    CONTAINERS="carla_bridge acc dev"
-    # CARLA must already be running, otherwise the bridge has nothing to connect to
-    if ! (echo > /dev/tcp/$CARLA_HOST/$CARLA_PORT) 2>/dev/null; then
-        echo "CARLA is not running on $CARLA_HOST:$CARLA_PORT. Start it first: ./scripts/carla.sh"
-        exit 1
-    fi
-else
-    echo "Usage: ./scripts/start.sh webdrivesim|carla [foxglove]"
-    exit 1
-fi
-shift                                                # the other words = extra containers
-CONTAINERS="$CONTAINERS $@"
+# 1. The simulator: WebDriveSim, unless the first word is "carla"
+SIMULATOR=webdrivesim
+if [ "$1" = carla ]; then SIMULATOR=carla_bridge; fi
+if [ "$1" = carla ] || [ "$1" = webdrivesim ]; then shift; fi
 
-# 2. start them in the background (-d) and show what is running
-xhost +local: > /dev/null 2>&1                       # allow containers to open windows on your screen
-docker compose up -d $CONTAINERS
-docker compose ps
+# 2. Our parts: the ones you name, or all of them
+WHAT=${*:-$PARTS}
 
-if [ "$SIM" = webdrivesim ]; then echo "Open http://localhost:$WEBDRIVESIM_WEB_PORT in your browser"; fi
+# 3. Check that everything can start
+if [ $SIMULATOR = carla_bridge ]; then need_image carla carla; need_carla; else need_image webdrivesim; fi
+for part in $WHAT; do
+    if [ ! -f "$part/docker/compose.yaml" ]; then echo "There is no part called '$part'. Choose from: $PARTS"; exit 1; fi
+    need_image $part $part
+done
+
+# 4. Stop what was running, then start
+stop_driving
+docker compose up -d $SIMULATOR $WHAT
+docker compose ps --format "table {{.Service}}\t{{.Status}}"
+if [ $SIMULATOR = webdrivesim ]; then echo "Open http://localhost:$WEBDRIVESIM_WEB_PORT in your browser"; fi

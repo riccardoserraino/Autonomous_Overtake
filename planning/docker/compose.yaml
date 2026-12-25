@@ -1,0 +1,13 @@
+# planning: decides when and how to overtake. Its code goes in planning/src/ (README, section 5).
+services:
+  planning:
+    extends: {file: ../../common/docker/base.yaml, service: base}   # shared settings: network, screen, GPU
+    image: overtake/planning
+    build: {context: .}                # built from the Dockerfile in this folder
+    environment:
+      BUILD_CODE: "true"               # compile src/ at every start (only what changed)
+    volumes:
+      - ..:/ws                         # the planning folder, live: edit on your PC, used inside as /ws
+    # What runs after compiling. No code yet, so it just waits.
+    # When you have a package, replace it, e.g.:  command: ros2 run overtake_planning planning_node
+    command: sleep infinity

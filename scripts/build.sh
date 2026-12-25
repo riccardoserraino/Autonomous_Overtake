@@ -1,18 +1,17 @@
 #!/bin/bash
-# Build the Docker image, then compile our ROS 2 code.
-# When: the first time, after changing the Dockerfile or CARLA_VERSION, after adding new files.
+# Build the Docker images: the first time, or after changing a Dockerfile.
+# Your code is NOT compiled here: each container compiles its own when it starts.
+#   ./scripts/build.sh              everything except CARLA (the first time about 10 minutes)
+#   ./scripts/build.sh planning     one part only: control, planning, perception or webdrivesim
+#   ./scripts/build.sh carla        the connection to CARLA (only if you use CARLA)
 
-cd "$(dirname "$0")/../docker"                       # all docker commands run in the docker folder
-source .env                                          # read the settings
-export USER_UID=$(id -u) USER_GID=$(id -g)           # your user id: files made inside belong to you
-export VIDEO_GID=$(getent group video | cut -d: -f3) # your PC's GPU groups (see docker/.env)
-export RENDER_GID=$(getent group render | cut -d: -f3)
-export RENDER_GID=${RENDER_GID:-$USER_GID}           # (older PCs have no "render" group)
+source "$(dirname "$0")/common.sh"
+set -e                                                   # stop at the first error
 
-# ./scripts/build.sh code  -> skip step 1: only compile our code (~5 s). Enough after adding files.
-# 1. build the image (first time ~20 min, later seconds)
-if [ "$1" != code ]; then docker compose build dev; fi
+WHAT="$*"
+if [ -z "$WHAT" ]; then WHAT="webdrivesim $PARTS"; fi     # nothing given = everything except CARLA
+if [ "$WHAT" = carla ]; then WHAT=carla_bridge; fi       # the CARLA container is called carla_bridge
 
-# 2. compile our code + the simulator server inside a temporary container (--rm = deleted after)
-docker compose run --rm dev colcon build --symlink-install \
-    --base-paths src ../third_party/webdrivesim/ros2_ws/src
+docker compose -f common/docker/base.yaml --env-file .env build base   # 1. the base image (seconds if already built)
+docker compose build $WHAT                                             # 2. the images of the parts, on top of it
+echo "Done."

@@ -1,4 +1,4 @@
-# ===== ROS 2 / colcon build products (./scripts/build.sh recreates them) =====
+# ===== Compiled code (each container compiles its own when it starts) =====
 build/
 install/
 log/
@@ -7,12 +7,6 @@ log/
 __pycache__/
 *.py[cod]
 *.egg-info/
-.eggs/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
-htmlcov/
 .venv/
 venv/
 
@@ -20,7 +14,7 @@ venv/
 node_modules/
 npm-debug.log*
 .npm/
-# web/dist/webdrivesim.html IS committed: it opens without Docker (see third_party/webdrivesim/README.md)
+# webdrivesim/web/dist/webdrivesim.html IS committed: it opens without Docker
 
 # ===== Recordings and logs =====
 *.log
@@ -42,7 +36,3 @@ core.*
 *~
 .DS_Store
 Thumbs.db
-
-# ===== Local settings =====
-docker/.env
-tests/

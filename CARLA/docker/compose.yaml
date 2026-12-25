@@ -1,0 +1,31 @@
+# CARLA. The simulator normally runs on your PC (./scripts/carla.sh): here is only our connection to it.
+services:
+  carla_bridge:                        # link to CARLA: topics, our car, lane info
+    extends: {file: ../../common/docker/base.yaml, service: base}
+    profiles: [carla]                  # starts only when named (./scripts/start.sh carla)
+    image: overtake/carla
+    build:
+      context: .
+      args:
+        CARLA_VERSION: ${CARLA_VERSION}
+    environment:
+      BUILD_CODE: "true"
+      CARLA_RENDER: ${CARLA_RENDER:-false}    # from GRAPHICS (.env), computed by scripts/common.sh
+      CARLA_CAMERAS: ${CARLA_CAMERAS:-false}
+    volumes:
+      - ..:/ws
+    command: ros2 launch carla_bringup carla.launch.py
+
+  carla_sim:                           # OPTIONAL: CARLA itself in Docker, only for PCs with an NVIDIA card
+    profiles: [carla_sim]              # (./scripts/carla.sh --docker). Needs the NVIDIA Container Toolkit
+    image: carlasim/carla:${CARLA_VERSION}
+    runtime: nvidia
+    network_mode: host
+    user: "${USER_UID}:${USER_GID}"
+    environment:
+      DISPLAY: ${DISPLAY:-:0}
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: all
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+    command: bash CarlaUE4.sh ${CARLA_ARGS:-}

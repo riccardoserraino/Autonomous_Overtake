@@ -1,0 +1,15 @@
+# The whole project. Each part keeps its own file in <part>/docker/compose.yaml: here they are only put together.
+# Use the scripts (./scripts/start.sh ...), or plain Docker Compose from this folder:
+#   docker compose up -d                   webdrivesim + control + planning + perception + dev
+#   docker compose up -d carla_bridge ...  containers with a profile (carla_bridge, rviz, foxglove, carla_sim) start only by name
+#   docker compose --profile "*" down      stop everything
+
+name: overtake
+
+include:
+  - path: common/docker/compose.yaml          # dev, rviz, foxglove
+  - path: webdrivesim/docker/compose.yaml     # webdrivesim
+  - path: CARLA/docker/compose.yaml           # carla_bridge, carla_sim (NVIDIA only)
+  - path: control/docker/compose.yaml         # control
+  - path: planning/docker/compose.yaml        # planning
+  - path: perception/docker/compose.yaml      # perception

@@ -1,0 +1,13 @@
+# control: drives the car (speed and steering). Its code goes in control/src/ (README, section 5).
+services:
+  control:
+    extends: {file: ../../common/docker/base.yaml, service: base}   # shared settings: network, screen, GPU
+    image: overtake/control
+    build: {context: .}                # built from the Dockerfile in this folder
+    environment:
+      BUILD_CODE: "true"               # compile src/ at every start (only what changed)
+    volumes:
+      - ..:/ws                         # the control folder, live: edit on your PC, used inside as /ws
+    # What runs after compiling. No code yet, so it just waits.
+    # When you have a package, replace it, e.g.:  command: ros2 run overtake_control control_node
+    command: sleep infinity

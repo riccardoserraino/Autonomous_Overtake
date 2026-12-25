@@ -1,6 +1,9 @@
 #!/bin/bash
-# Stop and remove all containers of the project. Your files are not touched.
-# (CARLA runs outside Docker: stop it with Ctrl+C in its terminal.)
+# Stop the containers. Your files are not touched.
+#   ./scripts/stop.sh              everything
+#   ./scripts/stop.sh planning     only one part
+# CARLA on your PC is not a container: stop it with Ctrl+C in its terminal.
 
-cd "$(dirname "$0")/../docker"
-docker compose down
+source "$(dirname "$0")/common.sh"
+if [ -n "$1" ]; then docker compose rm -sf "$@"; exit; fi
+docker compose --profile "*" down                        # --profile "*" = also the containers started by name

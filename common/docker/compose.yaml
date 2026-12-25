@@ -1,0 +1,21 @@
+# Tools. They have no code of ours: they use the base image as it is.
+# rviz and foxglove have a profile: they start only when you name them (docker compose up -d foxglove).
+services:
+  dev:                                 # your terminal (./scripts/shell.sh). "sleep infinity" keeps it alive
+    extends: {file: base.yaml, service: base}
+    restart: "no"
+    volumes:
+      - ../..:/home/dev/TakeOver       # the whole repository
+    working_dir: /home/dev/TakeOver
+    command: sleep infinity
+
+  rviz:                                # 3D view of the topics (./scripts/rviz.sh)
+    extends: {file: base.yaml, service: base}
+    profiles: [rviz]
+    restart: "no"
+    command: rviz2 -d /common/rviz/overtake.rviz --ros-args -p use_sim_time:=true
+
+  foxglove:                            # web view: https://app.foxglove.dev -> ws://localhost:8765
+    extends: {file: base.yaml, service: base}
+    profiles: [foxglove]
+    command: ros2 launch foxglove_bridge foxglove_bridge_launch.xml port:=${FOXGLOVE_PORT}

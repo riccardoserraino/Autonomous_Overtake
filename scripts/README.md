@@ -1,48 +1,35 @@
-← [Main README](../README.md) · [Docker & settings](../docker/README.md) · [WebDriveSim](../docs/WEBDRIVESIM.md) · [CARLA](../docs/CARLA.md)
+← [Main README](../README.md)
 
-# scripts/
+# scripts
 
-Short commands for everything. Run them from the `acav` folder (`cd ~/Desktop/acav`).
-First time only: `chmod +x scripts/*.sh third_party/webdrivesim/scripts/*.sh`.
-How each script works is explained in the comments at its top.
+Run them from the `TakeOver` folder. Each script explains itself in the comments at its top.
 
-## Commands and options
+## Setup (once)
 
-| Command | Options | Starts these containers |
-|---|---|---|
-| `./scripts/build.sh` | none = image + our code (first time, after a Dockerfile change)<br>`code` = only our code, in seconds (after adding files) | a temporary one, deleted at the end |
-| `./scripts/start.sh <sim> [extra]` | `webdrivesim` = our simulator + our code<br>`carla` = link to CARLA + our code (start `carla.sh` first)<br>`[extra]` = more containers by name, e.g. `foxglove` | `webdrivesim` → **webdrivesim, acc, dev**<br>`carla` → **carla_bridge, acc, dev**<br>+ each extra |
-| `./scripts/restart.sh <name>` | `acc` (our code), `webdrivesim`, `carla_bridge`, `foxglove` | none: restarts that one and shows its log (Ctrl+C stops watching, not the container) |
-| `./scripts/stop.sh` | none | none: removes all containers |
-| `./scripts/shell.sh` | none | **dev**, if not running; opens a terminal in it (`exit` to leave) |
-| `./scripts/carla.sh` | none: settings from `docker/.env` | none: starts CARLA on your PC. Ctrl+C stops it |
-| `./scripts/drive_keyboard.sh <sim>` | `webdrivesim` or `carla` | `webdrivesim` → **webdrivesim**<br>`carla` → **carla_bridge, dev** (and stops `acc`); window size: `KEYBOARD_WINDOW_SIZE` in `docker/.env` |
-
-Examples:
-```bash
-./scripts/start.sh webdrivesim foxglove   # our simulator + our code + Foxglove
-./scripts/restart.sh carla_bridge         # reconnect to CARLA and spawn our car again
-./scripts/build.sh code                   # after adding a new node or launch file
-```
-
-## Stop or restart?
-
-| Situation | Command |
+| Command | What it does |
 |---|---|
-| end of a session | `./scripts/stop.sh` (+ Ctrl+C in CARLA). Enough: nothing stays in memory |
-| changed a `.py` or `params.yaml` | `./scripts/restart.sh acc` |
-| changed `docker/.env` | `./scripts/stop.sh`, then `./scripts/start.sh <sim>` (`restart.sh` keeps the old settings) |
-| added a new file | `./scripts/build.sh code`, then `./scripts/restart.sh acc` |
-| switch simulator | `./scripts/stop.sh`, then start the other one |
+| `./scripts/build.sh` | build all the Docker images except CARLA (about 10 minutes) |
+| `./scripts/build.sh carla` | build the connection to CARLA (only if you use CARLA) |
 
-## Typical session
+## Use
 
-```bash
-./scripts/start.sh webdrivesim     # open http://localhost:8080
-# edit ros2_ws/src/acc_lane_keeping/acc_lane_keeping/acc.py
-./scripts/restart.sh acc
-./scripts/stop.sh
-```
+| Command | What it does |
+|---|---|
+| `./scripts/start.sh webdrivesim` | start WebDriveSim + `control`, `planning`, `perception`, in the background |
+| `./scripts/carla.sh` | start CARLA on your PC (keep the terminal open). `--docker` = in Docker, NVIDIA only |
+| `./scripts/start.sh carla` | start the connection to CARLA + our parts (CARLA must be running) |
+| `./scripts/drive_keyboard.sh webdrivesim` | drive by hand (or `carla`); `control` and `planning` are stopped |
+| `./scripts/rviz.sh` | open RViz with our view |
+| `./scripts/shell.sh` | open a terminal with ROS 2 |
+| `./scripts/shell.sh planning` | open a terminal inside one part |
+| `./scripts/stop.sh` | stop everything |
 
----
-← [Main README](../README.md) · [Docker & settings](../docker/README.md) · [WebDriveSim](../docs/WEBDRIVESIM.md) · [CARLA](../docs/CARLA.md)
+## After a change
+
+| Command | When |
+|---|---|
+| `./scripts/restart.sh planning` | you changed the code of one part, or its `docker/compose.yaml`: compile, restart, show its log |
+| `./scripts/build.sh planning` | you changed the `docker/Dockerfile` of one part: rebuild its image, then `restart.sh planning` |
+
+`common.sh` is loaded by the other scripts: you never run it. It holds `PARTS`, the list of our parts.
+The same commands without the scripts (plain `docker compose`): [main README, section 4](../README.md#run-the-containers).

@@ -1,0 +1,31 @@
+# Settings shared by every container. The other compose files say "extends: base" to copy them,
+# and add only what is different.
+services:
+  base:
+    image: overtake/base:humble
+    pull_policy: never                 # local image (scripts/build.sh): never try to download it
+    build:
+      context: .
+      args:
+        USER_UID: ${USER_UID}
+        USER_GID: ${USER_GID}
+    network_mode: host                 # use your PC's network: ports and ROS topics work as usual
+    ipc: host                          # shared memory (faster ROS 2 messages, windows)
+    init: true
+    restart: on-failure:3              # if a part crashes, Docker restarts it (3 times at most)
+    env_file: ../../.env               # every setting in .env is visible inside
+    environment:
+      DISPLAY: ${DISPLAY:-:0}          # open windows (RViz, keyboard driving) on your screen
+      QT_X11_NO_MITSHM: "1"
+      NVIDIA_VISIBLE_DEVICES: all      # NVIDIA only, ignored on the other PCs
+      NVIDIA_DRIVER_CAPABILITIES: all
+    volumes:
+      - ..:/common                     # shared files (RViz view)
+      - /tmp/.X11-unix:/tmp/.X11-unix  # the screen connection
+    devices:
+      - /dev/dri:/dev/dri              # GPU, for the windows opened from containers
+    group_add:                         # your PC's "video" and "render" groups (set by the scripts)
+      - ${VIDEO_GID}
+      - ${RENDER_GID}
+    # NVIDIA card for RViz too (optional, needs the NVIDIA Container Toolkit): remove the # below
+    # runtime: nvidia

@@ -1,13 +1,11 @@
 #!/bin/bash
-# Open a terminal INSIDE Docker (Ubuntu 22.04 + ROS 2 loaded). Run it in as many tabs as you want.
-# Type "exit" to leave: the container keeps running.
+# Open a terminal INSIDE Docker, with ROS 2 loaded. Open as many as you want; "exit" to leave.
+#   ./scripts/shell.sh             general terminal, with the whole repository: ros2 topic list, plotjuggler ...
+#   ./scripts/shell.sh planning    terminal inside one part, in its folder /ws (the part must be running)
 
-cd "$(dirname "$0")/../docker"                       # all docker commands run in the docker folder
-source .env                                          # read the settings
-export USER_UID=$(id -u) USER_GID=$(id -g)           # your user id: files made inside belong to you
-export VIDEO_GID=$(getent group video | cut -d: -f3) # your PC's GPU groups (see docker/.env)
-export RENDER_GID=$(getent group render | cut -d: -f3)
-export RENDER_GID=${RENDER_GID:-$USER_GID}           # (older PCs have no "render" group)
+source "$(dirname "$0")/common.sh"
+NAME=${1:-dev}
 
-docker compose up -d dev                             # start "dev" in the background, if not running
-docker compose exec dev bash                         # open a terminal in it
+xhost +local: > /dev/null 2>&1                           # let windows open (plotjuggler, rviz2)
+if [ "$NAME" = dev ]; then docker compose up -d dev; fi
+docker compose exec "$NAME" bash

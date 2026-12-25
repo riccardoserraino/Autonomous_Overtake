@@ -1,0 +1,13 @@
+# perception: finds the other cars from the sensors. Its code goes in perception/src/ (README, section 5).
+services:
+  perception:
+    extends: {file: ../../common/docker/base.yaml, service: base}   # shared settings: network, screen, GPU
+    image: overtake/perception
+    build: {context: .}                # built from the Dockerfile in this folder
+    environment:
+      BUILD_CODE: "true"               # compile src/ at every start (only what changed)
+    volumes:
+      - ..:/ws                         # the perception folder, live: edit on your PC, used inside as /ws
+    # What runs after compiling. No code yet, so it just waits.
+    # When you have a package, replace it, e.g.:  command: ros2 run overtake_perception perception_node
+    command: sleep infinity

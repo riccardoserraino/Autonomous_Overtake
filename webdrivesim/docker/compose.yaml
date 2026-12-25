@@ -1,0 +1,12 @@
+# WebDriveSim, our simulator: serves the web page + the link to ROS (ports in .env).
+services:
+  webdrivesim:
+    extends: {file: ../../common/docker/base.yaml, service: base}
+    image: overtake/webdrivesim
+    build: {context: .}
+    environment:
+      BUILD_CODE: "true"
+      WEBDRIVESIM_WORLDS: /ws/maps     # where the worlds are
+    volumes:
+      - ..:/ws
+    command: ros2 launch webdrivesim_bringup webdrivesim.launch.py

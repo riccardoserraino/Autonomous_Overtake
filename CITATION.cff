@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "TakeOver: autonomous overtaking"
+abstract: "ROS 2 software for a car that drives by itself on a highway and overtakes slower cars, tested in two simulators (WebDriveSim and CARLA) and run in Docker."
+authors:
+  - family-names: Serraino
+    given-names: Riccardo
+  - family-names: Giovanelli
+    given-names: Matteo
+repository-code: "https://github.com/riccardoserraino/Autonomous_Overtake"
+license: MIT
+keywords:
+  - autonomous driving
+  - overtaking
+  - ROS 2
+  - CARLA
+  - Docker

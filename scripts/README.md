@@ -1,35 +1,23 @@
 ← [Main README](../README.md)
 
-# scripts
+# Scripts
 
-Run them from the `TakeOver` folder. Each script explains itself in the comments at its top.
-
-## Setup (once)
+Run them from the `TakeOver` folder.
 
 | Command | What it does |
 |---|---|
-| `./scripts/build.sh` | build all the Docker images except CARLA (about 10 minutes) |
-| `./scripts/build.sh carla` | build the connection to CARLA (only if you use CARLA) |
+| `./scripts/build.sh` | build all the images, except CARLA (once) |
+| `./scripts/build.sh planning` | build one image: `control`, `planning`, `perception`, `webdrivesim` or `carla` |
+| `./scripts/start.sh` | start the simulator + all the parts |
+| `./scripts/start.sh planning` | start the simulator + only that part |
+| `./scripts/restart.sh planning` | start that container again, for example after building its image, and show its messages (`Ctrl+C` leaves them) |
+| `./scripts/stop.sh` | stop everything (one part: `./scripts/stop.sh planning`) |
+| `./scripts/drive_keyboard.sh` | drive by hand: only the simulator runs |
+| `./scripts/shell.sh planning` | terminal inside a running part (no name = general ROS 2 terminal) |
+| `./scripts/carla.sh` | start CARLA on your PC |
 
-## Use
+**With CARLA** add the word `carla`: `./scripts/start.sh carla`, `./scripts/start.sh carla planning`, `./scripts/drive_keyboard.sh carla`.
 
-| Command | What it does |
-|---|---|
-| `./scripts/start.sh webdrivesim` | start WebDriveSim + `control`, `planning`, `perception`, in the background |
-| `./scripts/carla.sh` | start CARLA on your PC (keep the terminal open). `--docker` = in Docker, NVIDIA only |
-| `./scripts/start.sh carla` | start the connection to CARLA + our parts (CARLA must be running) |
-| `./scripts/drive_keyboard.sh webdrivesim` | drive by hand (or `carla`); `control` and `planning` are stopped |
-| `./scripts/rviz.sh` | open RViz with our view |
-| `./scripts/shell.sh` | open a terminal with ROS 2 |
-| `./scripts/shell.sh planning` | open a terminal inside one part |
-| `./scripts/stop.sh` | stop everything |
+`common.sh` is used by the other scripts: don't run it and don't delete it.
 
-## After a change
-
-| Command | When |
-|---|---|
-| `./scripts/restart.sh planning` | you changed the code of one part, or its `docker/compose.yaml`: compile, restart, show its log |
-| `./scripts/build.sh planning` | you changed the `docker/Dockerfile` of one part: rebuild its image, then `restart.sh planning` |
-
-`common.sh` is loaded by the other scripts: you never run it. It holds `PARTS`, the list of our parts.
-The same commands without the scripts (plain `docker compose`): [main README, section 4](../README.md#run-the-containers).
+Which containers each command turns on: [docs/DOCKER.md](../docs/DOCKER.md).

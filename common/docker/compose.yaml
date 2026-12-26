@@ -9,7 +9,7 @@ services:
     working_dir: /home/dev/TakeOver
     command: sleep infinity
 
-  rviz:                                # 3D view of the topics (./scripts/rviz.sh)
+  rviz:                                # 3D view of the topics (docker compose up rviz)
     extends: {file: base.yaml, service: base}
     profiles: [rviz]
     restart: "no"

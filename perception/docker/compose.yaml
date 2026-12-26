@@ -1,4 +1,4 @@
-# perception: finds the other cars from the sensors. Its code goes in perception/src/ (README, section 5).
+# perception: finds the other cars from the sensors. Its code goes in perception/src/ (see perception/README.md).
 services:
   perception:
     extends: {file: ../../common/docker/base.yaml, service: base}   # shared settings: network, screen, GPU
@@ -8,6 +8,5 @@ services:
       BUILD_CODE: "true"               # compile src/ at every start (only what changed)
     volumes:
       - ..:/ws                         # the perception folder, live: edit on your PC, used inside as /ws
-    # What runs after compiling. No code yet, so it just waits.
-    # When you have a package, replace it, e.g.:  command: ros2 run overtake_perception perception_node
+    # Keeps the container on and waiting. Leave it: launch your code from ./scripts/shell.sh perception (see perception/README.md)
     command: sleep infinity

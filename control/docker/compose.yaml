@@ -1,4 +1,4 @@
-# control: drives the car (speed and steering). Its code goes in control/src/ (README, section 5).
+# control: drives the car (speed and steering). Its code goes in control/src/ (see control/README.md).
 services:
   control:
     extends: {file: ../../common/docker/base.yaml, service: base}   # shared settings: network, screen, GPU
@@ -8,6 +8,5 @@ services:
       BUILD_CODE: "true"               # compile src/ at every start (only what changed)
     volumes:
       - ..:/ws                         # the control folder, live: edit on your PC, used inside as /ws
-    # What runs after compiling. No code yet, so it just waits.
-    # When you have a package, replace it, e.g.:  command: ros2 run overtake_control control_node
+    # Keeps the container on and waiting. Leave it: launch your code from ./scripts/shell.sh control (see control/README.md)
     command: sleep infinity
